@@ -10,3 +10,9 @@ bun.lockb
 dist
 build
 .DS_Store
+
+# Local SQLite sidecars and new test databases
+*.db-wal
+*.db-shm
+*.db-journal
+*.test.db
