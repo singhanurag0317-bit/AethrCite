@@ -11,6 +11,7 @@ interface HistoryItem {
     id: number;
     date: string;
     score: number;
+    kind?: "keyword-coverage";
     preview: string;
 }
 
@@ -56,7 +57,7 @@ export default function HistoryPage() {
                         <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-2">
                             Check History
                         </h1>
-                        <p className="text-zinc-400 mt-1">Review your past plagiarism checks.</p>
+                        <p className="text-zinc-400 mt-1">Review demo checks saved in this browser.</p>
                     </div>
                     {history.length > 0 && (
                         <Button
@@ -80,7 +81,7 @@ export default function HistoryPage() {
                                 </div>
                                 <h3 className="text-xl font-medium text-white mb-2">No history found</h3>
                                 <p className="text-zinc-400 max-w-md mb-6">
-                                    You haven't run any plagiarism checks yet. Go back to the dashboard to scan your code.
+                                    You haven’t run any keyword checks yet. Go back to the dashboard to try a sample.
                                 </p>
                                 <Link href="/dashboard">
                                     <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
@@ -96,11 +97,8 @@ export default function HistoryPage() {
                                     <CardContent className="p-6 flex flex-col md:flex-row gap-6 items-start justify-between">
                                         <div className="flex-1 space-y-2">
                                             <div className="flex items-center gap-3 mb-1">
-                                                <span className={`text-sm font-bold px-3 py-1 rounded-full border ${item.score > 50
-                                                    ? 'bg-red-950/30 text-red-500 border-red-900/30'
-                                                    : 'bg-green-950/30 text-green-500 border-green-900/30'
-                                                    }`}>
-                                                    {item.score}% Match
+                                                <span className="text-sm font-bold px-3 py-1 rounded-full border border-zinc-700 bg-zinc-800 text-zinc-200">
+                                                    {item.kind === "keyword-coverage" ? `${item.score}% keyword coverage` : `${item.score}% legacy simulation`}
                                                 </span>
                                                 <span className="flex items-center text-xs text-zinc-500">
                                                     <Calendar className="h-3 w-3 mr-1" />

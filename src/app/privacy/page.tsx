@@ -12,7 +12,7 @@ export default function PrivacyPage() {
 
                 <section className="space-y-4">
                     <h2 className="text-xl font-semibold text-white">2. Data Collection</h2>
-                    <p>We do not store your code permanently. Code submitted for analysis is processed in-memory and discarded after the session.</p>
+                    <p>The demo saves the first 60 characters of each snippet, the keyword score, and the check time in this browser’s local storage. Use History to remove past checks. Do not use real credentials or paste confidential code into this prototype.</p>
                 </section>
             </div>
         </div>

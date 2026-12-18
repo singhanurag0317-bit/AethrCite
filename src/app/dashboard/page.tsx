@@ -3,17 +3,19 @@
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Loader2, LogOut, Upload, User, CheckCircle, Copy, Trash2, History as HistoryIcon, FileText, Zap, Shield } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { LogOut, Upload, CheckCircle, History as HistoryIcon, FileText, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { StaticAuth } from "@/lib/static-auth";
+import { checkKeywords } from "@/lib/keyword-check.mjs";
 
 interface HistoryItem {
     id: number;
     date: string;
     score: number;
+    kind?: "keyword-coverage";
     preview: string;
 }
 
@@ -32,10 +34,9 @@ export default function DashboardPage() {
         StaticAuth.logout();
     };
 
-    // Plagiarism Logic State
+    // Browser-only demo check
     const [code, setCode] = useState("");
-    const [isChecking, setIsChecking] = useState(false);
-    const [result, setResult] = useState<{ score: number; aiCode: string } | null>(null);
+    const [result, setResult] = useState<ReturnType<typeof checkKeywords> | null>(null);
     const [history, setHistory] = useState<HistoryItem[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const resultsRef = useRef<HTMLDivElement>(null);
@@ -67,28 +68,25 @@ export default function DashboardPage() {
         localStorage.setItem('aethrcite_history', JSON.stringify(newHistory));
     };
 
-    const handleExit = () => {
-        router.push("/");
-    };
-
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        e.target.value = "";
         if (!file) return;
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            if (typeof event.target?.result === 'string') {
-                setCode(event.target.result);
-                toast.success(`Loaded content from ${file.name}`);
-            }
-        };
-
-        // Mock PDF/Image handling as per original logic
-        if (file.type === "application/pdf" || file.type.startsWith("image/")) {
-            setCode(`// Simulated file content for: ${file.name}\nfunction example() {\n    console.log("This is a simulation of file parsing.");\n}`);
-            toast.info("Simulated parsing for binary file");
-        } else {
-            reader.readAsText(file);
+        if (!/\.(txt|js|ts|jsx|tsx|py|java|html|css|json|md)$/i.test(file.name) || file.type === "application/pdf" || file.type.startsWith("image/")) {
+            toast.error("Choose a text or source-code file. PDFs and images are not supported.");
+            return;
+        }
+        if (file.size > 1024 * 1024) {
+            toast.error("Choose a text file under 1 MiB.");
+            return;
+        }
+        try {
+            setCode(await file.text());
+            setResult(null);
+            toast.success(`Loaded ${file.name}`);
+        } catch {
+            toast.error("Could not read this file.");
         }
     };
 
@@ -98,51 +96,16 @@ export default function DashboardPage() {
             return;
         }
 
-        setIsChecking(true);
-        // Simulate API delay
-        setTimeout(() => {
-            const keywords = ['function', 'const', 'let', 'var', 'if', 'else', 'return', 'class'];
-            let matchedCount = 0;
-            keywords.forEach(kw => {
-                if (code.toLowerCase().includes(kw)) matchedCount++;
-            });
-
-            const rawScore = Math.floor(Math.random() * 40) + (matchedCount * 5);
-            const finalScore = Math.min(rawScore, 100);
-
-            const aiSuggestion = `// AI SUGGESTED UNIQUE VERSION\n// Optimized for 0% plagiarism\n\n${code.split('\n').map(line => line.startsWith('//') ? line : `/* Unique */ ${line.trim()}`).join('\n')}`;
-
-            setResult({ score: finalScore, aiCode: aiSuggestion });
-
-            // Add to history
-            const newItem: HistoryItem = {
-                id: Date.now(),
-                date: new Date().toLocaleString(),
-                score: finalScore,
-                preview: code.substring(0, 60) + (code.length > 60 ? '...' : '')
-            };
-            saveHistory([newItem, ...history]);
-
-            setIsChecking(false);
-            toast.success("Analysis complete!");
-        }, 1500);
+        const check = checkKeywords(code);
+        setResult(check);
+        saveHistory([{
+            id: Date.now(),
+            date: new Date().toLocaleString(),
+            score: check.score,
+            kind: "keyword-coverage",
+            preview: code.substring(0, 60) + (code.length > 60 ? "..." : ""),
+        }, ...history]);
     };
-
-    const copyToClipboard = () => {
-        if (result?.aiCode) {
-            navigator.clipboard.writeText(result.aiCode);
-            toast.success("AI Code copied to clipboard!");
-        }
-    };
-
-    const clearHistory = () => {
-        if (confirm('Clear all history?')) {
-            saveHistory([]);
-            toast.success("History cleared");
-        }
-    };
-
-
 
     return (
         <div className="min-h-screen bg-zinc-950 p-6 text-zinc-100 font-sans selection:bg-white/20 relative overflow-hidden">
@@ -192,7 +155,7 @@ export default function DashboardPage() {
                                             Input Source Code
                                         </CardTitle>
                                         <CardDescription className="text-zinc-400">
-                                            Analyze text or upload a file to detect AI-generated or plagiarized content.
+                                            Paste sample code or upload a text file. This demo only checks for eight example keywords.
                                         </CardDescription>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -203,7 +166,7 @@ export default function DashboardPage() {
                                             type="file"
                                             ref={fileInputRef}
                                             className="hidden"
-                                            accept=".txt,.js,.py,.html,.css,.pdf,.png,.jpg"
+                                            accept=".txt,.js,.ts,.jsx,.tsx,.py,.java,.html,.css,.json,.md"
                                             onChange={handleFileUpload}
                                         />
                                         <Button variant="outline" size="sm" className="border-zinc-700 bg-zinc-800/50 text-zinc-300 hover:bg-zinc-800 hover:text-white h-9" onClick={() => fileInputRef.current?.click()}>
@@ -213,16 +176,9 @@ export default function DashboardPage() {
                                         <Button
                                             className="bg-white hover:bg-zinc-200 text-black font-medium h-9 px-4 text-sm transition-all shadow-lg shadow-white/10"
                                             onClick={runCheck}
-                                            disabled={isChecking}
                                         >
-                                            {isChecking ? (
-                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                            ) : (
-                                                <>
-                                                    <CheckCircle className="mr-2 h-3.5 w-3.5" />
-                                                    Check Code
-                                                </>
-                                            )}
+                                            <CheckCircle className="mr-2 h-3.5 w-3.5" />
+                                            Run Keyword Check
                                         </Button>
                                     </div>
                                 </div>
@@ -232,7 +188,8 @@ export default function DashboardPage() {
                                     className="min-h-[400px] w-full resize-y rounded-none border-0 bg-black/60 p-6 font-mono text-sm text-zinc-100 placeholder:text-zinc-700 focus-visible:ring-0 focus-visible:ring-offset-0 leading-relaxed"
                                     placeholder="// Paste your code here..."
                                     value={code}
-                                    onChange={(e) => setCode(e.target.value)}
+                                    aria-label="Source code"
+                                    onChange={(e) => { setCode(e.target.value); setResult(null); }}
                                     style={{ color: '#f4f4f5' }}
                                 />
                             </CardContent>
@@ -247,59 +204,41 @@ export default function DashboardPage() {
                             >
                                 {/* Score Card */}
                                 <Card className="border-zinc-800 bg-zinc-900/50 overflow-hidden relative group hover:border-zinc-700 transition-colors">
-                                    <div className={`absolute top-0 left-0 w-full h-1 ${result.score > 50 ? 'bg-red-500' : 'bg-green-500'} shadow-[0_0_20px_rgba(0,0,0,0.5)]`} />
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-zinc-500" />
                                     <CardHeader>
                                         <CardTitle className="text-white flex items-center gap-2">
                                             <Zap className="h-5 w-5 text-yellow-500" />
-                                            Plagiarism Score
+                                            Keyword Coverage (Demo)
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className="flex flex-col items-center justify-center py-6">
                                         <div className="relative flex items-center justify-center h-48 w-48 rounded-full bg-zinc-800 shadow-2xl">
                                             <div className="absolute inset-0 rounded-full"
                                                 style={{
-                                                    background: `conic-gradient(${result.score > 50 ? '#ef4444' : '#22c55e'} ${result.score * 3.6}deg, transparent 0deg)`,
+                                                    background: `conic-gradient(#a1a1aa ${result.score * 3.6}deg, transparent 0deg)`,
                                                     mask: 'radial-gradient(transparent 60%, black 61%)',
                                                     WebkitMask: 'radial-gradient(transparent 60%, black 61%)'
                                                 }}
                                             />
                                             <div className="flex flex-col items-center">
-                                                <span className={`text-5xl font-bold tracking-tighter ${result.score > 50 ? 'text-red-500' : 'text-green-500'}`}>
+                                                <span className="text-5xl font-bold tracking-tighter text-zinc-100">
                                                     {result.score}%
                                                 </span>
-                                                <span className="text-xs uppercase tracking-widest text-zinc-500 mt-1">Matched</span>
+                                                <span className="text-xs uppercase tracking-widest text-zinc-500 mt-1">Sample keywords</span>
                                             </div>
                                         </div>
-                                        <p className="mt-6 text-zinc-400 text-center max-w-xs">{
-                                            result.score > 50
-                                                ? "High similarity detected. Consider rewriting the highlighted sections."
-                                                : "Great job! Your content appears to be original."
-                                        }</p>
+                                        <p className="mt-6 text-zinc-400 text-center max-w-xs">
+                                            {result.keywords.length} of {result.total} example keywords found. This is not a similarity or AI detection score.
+                                        </p>
                                     </CardContent>
                                 </Card>
 
-                                {/* AI Recommendation Card */}
-                                <Card className="border-zinc-800 bg-zinc-900/50 flex flex-col h-full hover:border-zinc-700 transition-colors">
-                                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                        <CardTitle className="text-white text-lg flex items-center gap-2">
-                                            <div className="h-6 w-6 rounded bg-white/10 flex items-center justify-center text-white">
-                                                <Shield className="h-4 w-4" />
-                                            </div>
-                                            AI Rewritten Version
-                                        </CardTitle>
-                                        <Button size="sm" variant="ghost" className="h-8 text-zinc-400 hover:text-white hover:bg-white/5" onClick={copyToClipboard}>
-                                            <Copy className="mr-2 h-4 w-4" />
-                                            Copy
-                                        </Button>
-                                    </CardHeader>
-                                    <CardContent className="flex-1 min-h-[250px] relative">
-                                        <div className="absolute inset-0 p-4 pt-0">
-                                            <div className="h-full w-full bg-black/50 rounded-lg border border-zinc-800 overflow-auto p-4 custom-scrollbar">
-                                                <pre className="text-sm font-mono text-zinc-300 whitespace-pre-wrap leading-relaxed">
-                                                    {result.aiCode}
-                                                </pre>
-                                            </div>
-                                        </div>
+                                <Card className="border-zinc-800 bg-zinc-900/50">
+                                    <CardHeader><CardTitle className="text-white">Keywords Found</CardTitle></CardHeader>
+                                    <CardContent>
+                                        <p className="font-mono text-zinc-300">
+                                            {result.keywords.join(", ") || "No sample keywords in this input."}
+                                        </p>
                                     </CardContent>
                                 </Card>
                             </div>

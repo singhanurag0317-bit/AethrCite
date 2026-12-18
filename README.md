@@ -1,8 +1,8 @@
 # AethrCite
 
-AethrCite is a team-built prototype for a code originality-checking workflow. You can paste a code snippet or load a file, run a simulated check, and revisit past results in the same browser.
+AethrCite is a team-built prototype for a code originality-checking workflow. You can paste a code snippet or load a file, run a simple keyword check, and revisit past results in the same browser.
 
-**Demo limitation:** Scores use keyword matches and randomness. The tool does not compare submissions against a source corpus and should not be used to determine plagiarism or code originality. The demo sign-in and check history use browser storage. Use sample code and test credentials only.
+**Demo limitation:** The score reports how many of eight sample programming keywords appear as whole words. It is deterministic for the same input. The tool does not compare submissions, detect AI-generated code, or rewrite code. It supports text and source-code files only, not PDFs or images. The demo sign-in and check history use browser storage. Use sample code and test credentials only.
 
 ## How it is built
 
@@ -21,6 +21,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Use a test account for the demo and try a short, non-sensitive code snippet.
+
+Run the keyword-check regression tests with `node --test tests/keyword-check.test.mjs`.
 
 ## Team and contribution
 

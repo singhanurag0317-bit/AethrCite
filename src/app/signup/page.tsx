@@ -60,10 +60,11 @@ export default function SignupPage() {
                     </div>
                     <CardTitle className="text-2xl font-bold text-white">Join AethrCite</CardTitle>
                     <CardDescription className="text-zinc-400">
-                        Create your professional account
+                        Create a local demo account
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
+                    <p className="mb-4 text-sm text-zinc-400">Browser-only demo. Use a test email and a password you do not use anywhere else.</p>
                     <form onSubmit={handleSignup} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="username" className="text-zinc-400 font-medium">Username</Label>

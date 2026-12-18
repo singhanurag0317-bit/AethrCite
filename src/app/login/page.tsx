@@ -48,7 +48,7 @@ export default function LoginPage() {
                     </div>
                     <CardTitle className="text-2xl font-bold text-white">Welcome Back</CardTitle>
                     <CardDescription className="text-zinc-400">
-                        Sign in to access your dashboard
+                        Sign in to this browser-only demo. Use test credentials, not a real password.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

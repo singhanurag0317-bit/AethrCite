@@ -44,11 +44,11 @@ export default function LandingPage() {
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               <h1 className="mx-auto max-w-4xl text-5xl font-semibold tracking-tighter text-white md:text-7xl lg:text-8xl mb-6">
-                Originality, <span className="text-zinc-500">Verified.</span>
+                Code analysis <span className="text-zinc-500">demo.</span>
               </h1>
 
               <p className="mx-auto max-w-xl text-lg text-zinc-400 md:text-xl leading-relaxed mb-10">
-                The standard for code integrity. Detect plagiarism, AI generation, and ensure academic honesty with a single click.
+                Explore a browser-based prototype with a simple keyword check. It does not detect plagiarism or AI-generated code.
               </p>
 
               <Link href="#features">
@@ -65,8 +65,8 @@ export default function LandingPage() {
         <section id="features" className="py-16 md:py-24 mb-8">
           <div className="container mx-auto px-6">
             <div className="mb-16 md:text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">Precision Engineered</h2>
-              <p className="text-zinc-400">Deep analysis for text and code identifiers that simpler tools miss.</p>
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">What the prototype does</h2>
+              <p className="text-zinc-400">Try the interface with sample code you can share.</p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2 h-auto md:h-[480px]">
@@ -82,8 +82,8 @@ export default function LandingPage() {
                   <div className="h-12 w-12 rounded-xl bg-surface-100 border border-white/10 flex items-center justify-center mb-6">
                     <Search className="h-6 w-6 text-white" />
                   </div>
-                  <h3 className="text-2xl font-semibold text-white mb-3">Deep Code Analysis</h3>
-                  <p className="text-zinc-400 max-w-md">Our engine parses ASTs (Abstract Syntax Trees) to detect logic similarity, not just variable name matching. It finds copied code even if variables are renamed.</p>
+                  <h3 className="text-2xl font-semibold text-white mb-3">Keyword check</h3>
+                  <p className="text-zinc-400 max-w-md">See which of eight example programming keywords appear as whole words in your text. There is no code parser or comparison against other submissions.</p>
                 </div>
 
                 {/* Visual Abstract Representation */}
@@ -96,10 +96,10 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <p><span className="text-pink-400">function</span> <span className="text-blue-400">analyze</span>(code) {'{'}</p>
-                  <p className="pl-4">const <span className="text-yellow-200">entropy</span> = calculate(code);</p>
-                  <p className="pl-4">if (entropy &lt; THRESHOLD) {'{'}</p>
-                  <p className="pl-8 text-green-400">// Suspicious pattern detected</p>
-                  <p className="pl-8">return <span className="text-purple-400">FLAG_AI_GENERATED</span>;</p>
+                  <p className="pl-4">const <span className="text-yellow-200">keywords</span> = findKeywords(code);</p>
+                  <p className="pl-4">if (keywords.length &gt; 0) {'{'}</p>
+                  <p className="pl-8 text-green-400">// Show the keyword list</p>
+                  <p className="pl-8">return <span className="text-purple-400">keywords</span>;</p>
                   <p className="pl-4">{'}'}</p>
                   <p>{'}'}</p>
                 </div>
@@ -113,8 +113,8 @@ export default function LandingPage() {
                 className="relative rounded-3xl border border-white/10 bg-zinc-900/50 p-6 group hover:border-white/20 transition-colors"
               >
                 <Lock className="h-8 w-8 text-zinc-400 mb-4 group-hover:text-white transition-colors" />
-                <h3 className="text-lg font-semibold text-white mb-2">Privacy First</h3>
-                <p className="text-sm text-zinc-400">Code is processed in-memory and never stored for training.</p>
+                <h3 className="text-lg font-semibold text-white mb-2">Local demo history</h3>
+                <p className="text-sm text-zinc-400">Recent checks store a short snippet in your browser. Avoid pasting confidential code.</p>
               </motion.div>
 
               {/* Small Feature 2 */}
@@ -126,7 +126,7 @@ export default function LandingPage() {
               >
                 <Zap className="h-8 w-8 text-zinc-400 mb-4 group-hover:text-white transition-colors" />
                 <h3 className="text-lg font-semibold text-white mb-2">Real-time Results</h3>
-                <p className="text-sm text-zinc-400">Get plagiarism scores and detailed reports in milliseconds.</p>
+                <p className="text-sm text-zinc-400">The demo checks which sample keywords appear in the text you enter.</p>
               </motion.div>
             </div>
           </div>
