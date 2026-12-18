@@ -24,6 +24,10 @@ Open [http://localhost:3000](http://localhost:3000). Use a test account for the 
 
 Run the keyword-check regression tests with `node --test tests/keyword-check.test.mjs`.
 
+## Demo data and authentication
+
+The interactive demo uses browser storage, not the separate Better Auth API. Use synthetic credentials and snippets. Never put real accounts or sessions in a checkout used for demos. Keep database files and test secrets out of new commits; the legacy tracked SQLite file is not a fixture and should not be used to test authentication. Evaluate any cleanup separately with the team.
+
 ## Team and contribution
 
 Built by Anurag Singh, Dushyant, Anisha, Vrinda, and Kushagra. Anurag built the frontend and assisted with backend work.
