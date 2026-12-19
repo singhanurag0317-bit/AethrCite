@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Zap, Shield, Globe, Search, Code, Lock } from "lucide-react";
+import { ArrowRight, Zap, Search, Lock } from "lucide-react";
+import { GuestSamples } from "./guest-samples";
 
 export default function LandingPage() {
   return (
@@ -51,22 +52,26 @@ export default function LandingPage() {
                 Explore a browser-based prototype with a simple keyword check. It does not detect plagiarism or AI-generated code.
               </p>
 
-              <Link href="#features">
-                <Button size="lg" className="h-12 bg-white text-black px-8 text-base font-medium hover:bg-zinc-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)]">
-                  How it Works
-                </Button>
-              </Link>
+              <a
+                href="#try-samples"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-6 text-base font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Try sample code
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </a>
             </motion.div>
           </div>
         </section>
 
+
+        <GuestSamples />
 
         {/* Bento Grid Features */}
         <section id="features" className="py-16 md:py-24 mb-8">
           <div className="container mx-auto px-6">
             <div className="mb-16 md:text-center max-w-2xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">What the prototype does</h2>
-              <p className="text-zinc-400">Try the interface with sample code you can share.</p>
+              <p className="text-zinc-400">The dashboard adds browser-local history for checks you run yourself.</p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2 h-auto md:h-[480px]">
