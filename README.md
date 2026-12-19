@@ -4,6 +4,10 @@ AethrCite is a team-built prototype for a code originality-checking workflow. Yo
 
 **Demo limitation:** The score reports how many of eight sample programming keywords appear as whole words. It is deterministic for the same input. The tool does not compare submissions, detect AI-generated code, or rewrite code. It supports text and source-code files only, not PDFs or images. The demo sign-in and check history use browser storage. Use sample code and test credentials only.
 
+## Public sample walkthrough
+
+On the home page, select **Try sample code** and open each **Show keyword result** panel. The arrow expression gives **0%** (0 of 8 keywords); the named function gives **50%** (4 of 8: `function`, `const`, `if`, `return`). The built-in samples do not require an account, accept uploads, or save a history entry.
+
 ## How it is built
 
 - **Web app:** Next.js 16 (App Router), React, TypeScript, and Tailwind CSS.
@@ -22,7 +26,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Use a test account for the demo and try a short, non-sensitive code snippet.
 
-Run the keyword-check regression tests with `node --test tests/keyword-check.test.mjs`.
+Run the keyword-check regression tests with `node --test tests/keyword-check.test.mjs tests/guest-samples.test.mjs`.
 
 ## Demo data and authentication
 
